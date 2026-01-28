@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Color Mixer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700&display=swap');
+
+        body {
+            background-color: #E0F7FA;
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: #006064;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #FFF;
+        }
+
+        .lab-bench {
+            background: white;
+            padding: 20px 50px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .beaker-container {
+            width: 150px;
+            height: 200px;
+            border: 5px solid #333;
+            border-top: none;
+            border-radius: 0 0 30px 30px;
+            margin: 0 auto 40px auto;
+            position: relative;
+            background: rgba(255, 255, 255, 0.5);
+            overflow: hidden;
+        }
+
+        /* Added lines to show the 3 levels */
+        .level-marker {
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            background-color: rgba(0,0,0,0.1);
+            left: 0;
+            z-index: 1;
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background-color: #E0F7FA;
+            transition: height 0.8s ease-out, background-color 1s linear;
+        }
+
+        .liquid::after {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background-color: inherit;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -10px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            animation: rise 2s infinite ease-in;
+        }
+
+        @keyframes rise {
+            0% { bottom: -10px; transform: scale(1); opacity: 0; }
+            50% { opacity: 1; }
+            100% { bottom: 100%; transform: scale(1.5); opacity: 0; }
+        }
+
+        .sources {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .cup-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cup {
+            width: 80px;
+            height: 100px;
+            border-radius: 0 0 20px 20px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .cup:hover { transform: scale(1.1); }
+        .cup:active { transform: scale(0.95); }
+
+        .red { background-color: #FF4136; border: 4px solid #B71C1C; }
+        .yellow { background-color: #FFDC00; border: 4px solid #F57F17; }
+        .blue { background-color: #2980b9; border: 4px solid #1565C0; }
+
+        .cup-label {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #555;
+            font-size: 1.2rem;
+        }
+
+        .btn-reset {
+            background-color: #ECEFF1;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            color: #455A64;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-family: 'Fredoka One', cursive;
+            box-shadow: 0 4px #CFD8DC;
+        }
+
+        .btn-reset:active {
+            box-shadow: 0 0 #CFD8DC;
+            transform: translateY(4px);
+        }
+
+        #result-text {
+            height: 40px;
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .dragging {
+            position: fixed;
+            pointer-events: none;
+            opacity: 0.8;
+            z-index: 1000;
+            transform: rotate(-15deg);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Rainbow Color Lab 🌈</h1>
+
+    <div class="lab-bench">
+        <div id="result-text">Drag colors to the cup!</div>
+
+        <div class="beaker-container" id="target-zone">
+            <div class="level-marker" style="bottom: 33%;"></div>
+            <div class="level-marker" style="bottom: 66%;"></div>
+            
+            <div class="liquid" id="main-liquid"></div>
+        </div>
+
+        <div class="sources">
+            <div class="cup-wrapper">
+                <div class="cup red" onmousedown="startDrag(event, 'red')" ontouchstart="startDrag(event, 'red')"></div>
+                <div class="cup-label">Red</div>
+            </div>
+            <div class="cup-wrapper">
+                <div class="cup yellow" onmousedown="startDrag(event, 'yellow')" ontouchstart="startDrag(event, 'yellow')"></div>
+                <div class="cup-label">Yellow</div>
+            </div>
+            <div class="cup-wrapper">
+                <div class="cup blue" onmousedown="startDrag(event, 'blue')" ontouchstart="startDrag(event, 'blue')"></div>
+                <div class="cup-label">Blue</div>
+            </div>
+        </div>
+
+        <button class="btn-reset" onclick="resetExperiment()">Empty Cup 🔄</button>
+    </div>
+
+    <script>
+        let mixedColors = []; // Stores numeric values now: Red=1, Yellow=10, Blue=100
+        const liquid = document.getElementById('main-liquid');
+        const resultText = document.getElementById('result-text');
+        
+        // Value system to calculate mixes easily regardless of order
+        // Red = 1, Yellow = 10, Blue = 100
+        const colorValues = { 'red': 1, 'yellow': 10, 'blue': 100 };
+
+        // The "Result Map" defines what happens when you sum the numbers up
+        // e.g., 11 (1 Red + 10 Yellow) = Orange
+        // e.g., 12 (2 Red + 10 Yellow) = Red-Orange ?? No, wait:
+        // Math check: R(1)+R(1)+Y(10) = 12. R(1)+Y(10)+Y(10) = 21. 
+        const resultMap = {
+            // Singles
+            1: { hex: '#FF4136', name: 'Red' },
+            2: { hex: '#FF4136', name: 'Red' },
+            3: { hex: '#FF4136', name: 'Red' },
+            10: { hex: '#FFDC00', name: 'Yellow' },
+            20: { hex: '#FFDC00', name: 'Yellow' },
+            30: { hex: '#FFDC00', name: 'Yellow' },
+            100: { hex: '#2980b9', name: 'Blue' },
+            200: { hex: '#2980b9', name: 'Blue' },
+            300: { hex: '#2980b9', name: 'Blue' },
+
+            // Secondary
+            11: { hex: '#FF851B', name: 'Orange' }, // R+Y
+            101: { hex: '#9b59b6', name: 'Purple' }, // R+B
+            110: { hex: '#2ECC40', name: 'Green' }, // Y+B
+
+            // Tertiary (3-color mixes)
+            12: { hex: '#FF5722', name: 'Red-Orange' }, // R+R+Y
+            21: { hex: '#FFC107', name: 'Yellow-Orange' }, // R+Y+Y
+            
+            102: { hex: '#C2185B', name: 'Red-Purple' }, // R+R+B
+            201: { hex: '#5E35B1', name: 'Blue-Purple' }, // R+B+B
+            
+            120: { hex: '#AED581', name: 'Lime Green' }, // Y+Y+B
+            210: { hex: '#009688', name: 'Teal' }, // Y+B+B
+
+            // The "All Three" mix
+            111: { hex: '#795548', name: 'Muddy Brown' } // R+Y+B
+        };
+
+        // --- Drag and Drop Logic ---
+        let dragItem = null;
+        let activeColor = null;
+
+        function startDrag(e, color) {
+            e.preventDefault(); 
+            activeColor = color;
+            
+            dragItem = document.createElement('div');
+            dragItem.className = `cup ${color} dragging`;
+            dragItem.style.width = '60px';
+            dragItem.style.height = '80px';
+            document.body.appendChild(dragItem);
+
+            moveDrag(e);
+            
+            document.addEventListener('mousemove', moveDrag);
+            document.addEventListener('touchmove', moveDrag, { passive: false });
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchend', endDrag);
+        }
+
+        function moveDrag(e) {
+            let clientX, clientY;
+            if(e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            dragItem.style.left = (clientX - 30) + 'px';
+            dragItem.style.top = (clientY - 40) + 'px';
+        }
+
+        function endDrag(e) {
+            const target = document.getElementById('target-zone').getBoundingClientRect();
+            const cup = dragItem.getBoundingClientRect();
+
+            if (
+                cup.left < target.right &&
+                cup.right > target.left &&
+                cup.top < target.bottom &&
+                cup.bottom > target.top
+            ) {
+                addColor(activeColor);
+            }
+
+            dragItem.remove();
+            dragItem = null;
+            activeColor = null;
+            document.removeEventListener('mousemove', moveDrag);
+            document.removeEventListener('touchmove', moveDrag);
+            document.removeEventListener('mouseup', endDrag);
+            document.removeEventListener('touchend', endDrag);
+        }
+
+        // --- Mixing Logic ---
+
+        function addColor(colorName) {
+            // LIMIT CHANGED TO 3
+            if (mixedColors.length >= 3) {
+                resultText.innerHTML = "Cup is full! Reset to try again.";
+                return;
+            }
+
+            mixedColors.push(colorValues[colorName]);
+            updateBeaker();
+        }
+
+        function updateBeaker() {
+            // 1. Calculate Liquid Height (3 steps now: 33%, 66%, 100%)
+            let count = mixedColors.length;
+            let height = 0;
+            if (count === 1) height = 33;
+            if (count === 2) height = 66;
+            if (count === 3) height = 100;
+            
+            liquid.style.height = height + '%';
+
+            // 2. Calculate Color based on sum
+            const sum = mixedColors.reduce((a, b) => a + b, 0);
+            
+            let finalData = resultMap[sum];
+            
+            // Fallback just in case something weird happens
+            if (!finalData) finalData = { hex: '#555', name: 'Mystery Mix' };
+
+            // Apply visual changes
+            liquid.style.backgroundColor = finalData.hex;
+            resultText.innerHTML = `You made: <span style="color:${finalData.hex}">${finalData.name}</span>`;
+
+            // Add bubbles only if mixing happens (more than 1 color)
+            if (count > 1) createBubbles();
+        }
+
+        function createBubbles() {
+            for(let i=0; i<5; i++) {
+                let b = document.createElement('div');
+                b.className = 'bubble';
+                b.style.left = Math.random() * 80 + 10 + '%';
+                b.style.width = Math.random() * 10 + 5 + 'px';
+                b.style.height = b.style.width;
+                b.style.animationDuration = Math.random() * 1 + 1 + 's';
+                liquid.appendChild(b);
+                setTimeout(() => { b.remove() }, 2000);
+            }
+        }
+
+        function resetExperiment() {
+            mixedColors = [];
+            liquid.style.height = '0%';
+            resultText.innerText = "Drag colors to the cup!";
+            setTimeout(() => {
+                liquid.style.backgroundColor = '#E0F7FA';
+            }, 800);
+        }
+
+    </script>
+</body>
+</html>
