@@ -2,22 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Magic Color Mixer</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700&display=swap');
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700&display=swap" rel="stylesheet">
 
+    <style>
         body {
             background-color: #E0F7FA;
-            font-family: 'Nunito', sans-serif;
+            font-family: 'Nunito', 'Segoe UI', sans-serif; /* Fallback fonts added */
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             height: 100vh;
+            width: 100vw;
             margin: 0;
             overflow: hidden;
-            touch-action: none;
+            touch-action: none; /* Prevents scrolling on mobile */
+            user-select: none; /* Prevents text highlighting */
         }
 
         h1 {
@@ -26,17 +31,22 @@
             font-size: 3rem;
             margin-bottom: 10px;
             text-shadow: 2px 2px 0px #FFF;
+            text-align: center;
+            line-height: 1.1;
         }
 
         .lab-bench {
             background: white;
-            padding: 20px 50px;
+            padding: 20px 40px;
             border-radius: 30px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
             text-align: center;
             position: relative;
-            width: 80%;
+            width: 85%;
             max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .beaker-container {
@@ -45,13 +55,15 @@
             border: 5px solid #333;
             border-top: none;
             border-radius: 0 0 30px 30px;
-            margin: 0 auto 40px auto;
+            margin: 10px auto 30px auto;
             position: relative;
             background: rgba(255, 255, 255, 0.5);
             overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
         }
 
-        /* Added lines to show the 3 levels */
+        /* The faint lines showing levels */
         .level-marker {
             position: absolute;
             width: 100%;
@@ -71,6 +83,7 @@
             transition: height 0.8s ease-out, background-color 1s linear;
         }
 
+        /* The "Surface" of the liquid */
         .liquid::after {
             content: "";
             position: absolute;
@@ -99,9 +112,11 @@
 
         .sources {
             display: flex;
-            justify-content: space-around;
+            justify-content: center;
             gap: 20px;
-            margin-top: 20px;
+            width: 100%;
+            margin-top: 10px;
+            z-index: 100; /* Keeps cups above bench */
         }
 
         .cup-wrapper {
@@ -111,62 +126,77 @@
         }
 
         .cup {
-            width: 80px;
-            height: 100px;
+            width: 70px;
+            height: 90px;
             border-radius: 0 0 20px 20px;
-            cursor: pointer;
+            cursor: grab;
             position: relative;
             transition: transform 0.2s;
             box-shadow: 0 5px 15px rgba(0,0,0,0.2);
             z-index: 10;
         }
 
-        .cup:hover { transform: scale(1.1); }
-        .cup:active { transform: scale(0.95); }
+        .cup:hover { transform: scale(1.05); }
+        .cup:active { cursor: grabbing; }
 
         .red { background-color: #FF4136; border: 4px solid #B71C1C; }
         .yellow { background-color: #FFDC00; border: 4px solid #F57F17; }
         .blue { background-color: #2980b9; border: 4px solid #1565C0; }
 
         .cup-label {
-            margin-top: 10px;
+            margin-top: 8px;
             font-weight: bold;
             color: #555;
-            font-size: 1.2rem;
+            font-size: 1rem;
         }
 
         .btn-reset {
             background-color: #ECEFF1;
             border: none;
-            padding: 10px 20px;
+            padding: 12px 24px;
             font-size: 1.2rem;
             color: #455A64;
             border-radius: 50px;
             cursor: pointer;
-            margin-top: 30px;
+            margin-top: 25px;
             font-family: 'Fredoka One', cursive;
             box-shadow: 0 4px #CFD8DC;
+            transition: all 0.1s;
         }
 
+        .btn-reset:hover { background-color: #CFD8DC; }
         .btn-reset:active {
             box-shadow: 0 0 #CFD8DC;
             transform: translateY(4px);
         }
 
         #result-text {
-            height: 40px;
+            min-height: 40px;
             font-size: 1.5rem;
             color: #333;
-            margin-bottom: 10px;
+            margin-bottom: 5px;
             font-weight: bold;
         }
-        
+
+        /* The dragged clone */
         .dragging {
             position: fixed;
             pointer-events: none;
-            opacity: 0.8;
+            opacity: 0.9;
             z-index: 1000;
-            transform: rotate(-15deg);
+            transform: rotate(-15deg) scale(1.1);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .lab-bench { padding: 15px 10px; width: 95%; }
+            .beaker-container { width: 120px; height: 160px; margin-bottom: 20px; }
+            .cup { width: 55px; height: 70px; }
+            .cup-label { font-size: 0.9rem; }
+            .btn-reset { font-size: 1rem; padding: 10px 20px; }
+            #result-text { font-size: 1.2rem; }
         }
     </style>
 </head>
@@ -203,20 +233,14 @@
     </div>
 
     <script>
-        let mixedColors = []; // Stores numeric values now: Red=1, Yellow=10, Blue=100
+        // --- GAME STATE ---
+        let mixedColors = []; 
         const liquid = document.getElementById('main-liquid');
         const resultText = document.getElementById('result-text');
         
-        // Value system to calculate mixes easily regardless of order
-        // Red = 1, Yellow = 10, Blue = 100
         const colorValues = { 'red': 1, 'yellow': 10, 'blue': 100 };
 
-        // The "Result Map" defines what happens when you sum the numbers up
-        // e.g., 11 (1 Red + 10 Yellow) = Orange
-        // e.g., 12 (2 Red + 10 Yellow) = Red-Orange ?? No, wait:
-        // Math check: R(1)+R(1)+Y(10) = 12. R(1)+Y(10)+Y(10) = 21. 
         const resultMap = {
-            // Singles
             1: { hex: '#FF4136', name: 'Red' },
             2: { hex: '#FF4136', name: 'Red' },
             3: { hex: '#FF4136', name: 'Red' },
@@ -226,65 +250,72 @@
             100: { hex: '#2980b9', name: 'Blue' },
             200: { hex: '#2980b9', name: 'Blue' },
             300: { hex: '#2980b9', name: 'Blue' },
-
-            // Secondary
-            11: { hex: '#FF851B', name: 'Orange' }, // R+Y
-            101: { hex: '#9b59b6', name: 'Purple' }, // R+B
-            110: { hex: '#2ECC40', name: 'Green' }, // Y+B
-
-            // Tertiary (3-color mixes)
-            12: { hex: '#FF5722', name: 'Red-Orange' }, // R+R+Y
-            21: { hex: '#FFC107', name: 'Yellow-Orange' }, // R+Y+Y
-            
-            102: { hex: '#C2185B', name: 'Red-Purple' }, // R+R+B
-            201: { hex: '#5E35B1', name: 'Blue-Purple' }, // R+B+B
-            
-            120: { hex: '#AED581', name: 'Lime Green' }, // Y+Y+B
-            210: { hex: '#009688', name: 'Teal' }, // Y+B+B
-
-            // The "All Three" mix
-            111: { hex: '#795548', name: 'Muddy Brown' } // R+Y+B
+            11: { hex: '#FF851B', name: 'Orange' },
+            101: { hex: '#9b59b6', name: 'Purple' },
+            110: { hex: '#2ECC40', name: 'Green' },
+            12: { hex: '#FF5722', name: 'Red-Orange' },
+            21: { hex: '#FFC107', name: 'Yellow-Orange' },
+            102: { hex: '#C2185B', name: 'Red-Purple' },
+            201: { hex: '#5E35B1', name: 'Blue-Purple' },
+            120: { hex: '#AED581', name: 'Lime Green' },
+            210: { hex: '#009688', name: 'Teal' },
+            111: { hex: '#795548', name: 'Muddy Brown' }
         };
 
-        // --- Drag and Drop Logic ---
+        // --- DRAG AND DROP ENGINE ---
         let dragItem = null;
         let activeColor = null;
 
         function startDrag(e, color) {
-            e.preventDefault(); 
+            // Prevent default behavior (stops text selection)
+            if (e.cancelable) e.preventDefault();
+            
             activeColor = color;
             
+            // Create the visual clone
             dragItem = document.createElement('div');
             dragItem.className = `cup ${color} dragging`;
             dragItem.style.width = '60px';
             dragItem.style.height = '80px';
             document.body.appendChild(dragItem);
 
+            // Position it immediately
             moveDrag(e);
             
+            // Listen for movement
             document.addEventListener('mousemove', moveDrag);
-            document.addEventListener('touchmove', moveDrag, { passive: false });
             document.addEventListener('mouseup', endDrag);
+            
+            // Touch listeners
+            document.addEventListener('touchmove', moveDrag, { passive: false });
             document.addEventListener('touchend', endDrag);
         }
 
         function moveDrag(e) {
-            let clientX, clientY;
-            if(e.touches) {
-                clientX = e.touches[0].clientX;
-                clientY = e.touches[0].clientY;
+            let x, y;
+            
+            // Check if touch or mouse
+            if(e.type === 'touchmove' || e.type === 'touchstart') {
+                x = e.touches[0].clientX;
+                y = e.touches[0].clientY - 80; // Offset up for visibility on mobile
             } else {
-                clientX = e.clientX;
-                clientY = e.clientY;
+                x = e.clientX;
+                y = e.clientY - 40; // Center on cursor for mouse
             }
-            dragItem.style.left = (clientX - 30) + 'px';
-            dragItem.style.top = (clientY - 40) + 'px';
+
+            if (dragItem) {
+                dragItem.style.left = (x - 30) + 'px';
+                dragItem.style.top = y + 'px';
+            }
         }
 
         function endDrag(e) {
+            if (!dragItem) return;
+
             const target = document.getElementById('target-zone').getBoundingClientRect();
             const cup = dragItem.getBoundingClientRect();
 
+            // Simple collision detection
             if (
                 cup.left < target.right &&
                 cup.right > target.left &&
@@ -294,19 +325,19 @@
                 addColor(activeColor);
             }
 
+            // Cleanup
             dragItem.remove();
             dragItem = null;
             activeColor = null;
+            
             document.removeEventListener('mousemove', moveDrag);
-            document.removeEventListener('touchmove', moveDrag);
             document.removeEventListener('mouseup', endDrag);
+            document.removeEventListener('touchmove', moveDrag);
             document.removeEventListener('touchend', endDrag);
         }
 
-        // --- Mixing Logic ---
-
+        // --- MIXING LOGIC ---
         function addColor(colorName) {
-            // LIMIT CHANGED TO 3
             if (mixedColors.length >= 3) {
                 resultText.innerHTML = "Cup is full! Reset to try again.";
                 return;
@@ -317,28 +348,25 @@
         }
 
         function updateBeaker() {
-            // 1. Calculate Liquid Height (3 steps now: 33%, 66%, 100%)
             let count = mixedColors.length;
+            
+            // Set Height
             let height = 0;
             if (count === 1) height = 33;
             if (count === 2) height = 66;
             if (count === 3) height = 100;
-            
             liquid.style.height = height + '%';
 
-            // 2. Calculate Color based on sum
+            // Calculate Color
             const sum = mixedColors.reduce((a, b) => a + b, 0);
-            
             let finalData = resultMap[sum];
-            
-            // Fallback just in case something weird happens
             if (!finalData) finalData = { hex: '#555', name: 'Mystery Mix' };
 
-            // Apply visual changes
+            // Apply Visuals
             liquid.style.backgroundColor = finalData.hex;
             resultText.innerHTML = `You made: <span style="color:${finalData.hex}">${finalData.name}</span>`;
 
-            // Add bubbles only if mixing happens (more than 1 color)
+            // Bubbles animation
             if (count > 1) createBubbles();
         }
 
@@ -359,11 +387,11 @@
             mixedColors = [];
             liquid.style.height = '0%';
             resultText.innerText = "Drag colors to the cup!";
+            // Reset color after it empties (visual trick)
             setTimeout(() => {
                 liquid.style.backgroundColor = '#E0F7FA';
             }, 800);
         }
-
     </script>
 </body>
 </html>
